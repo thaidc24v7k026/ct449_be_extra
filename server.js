@@ -1,14 +1,17 @@
+require('dotenv').config();
 const app = require('./app');
 const config = require('./app/config');
 const MongoDB = require('./app/utils/mongodb.util');
+const initDbIndexes = require('./app/utils/db-indexes.util');
 
 async function startServer() {
   try {
     await MongoDB.connect(config.db.uri);
+    await initDbIndexes(MongoDB.client);
     console.log('Connected to the database!');
 
     const PORT = config.app.port;
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`Server is running on port ${PORT}`);
     });
   } catch (error) {
